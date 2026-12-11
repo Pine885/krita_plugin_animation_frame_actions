@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ActionCollection version="2" name="AnimationKeyframeCelActions">
+    <Actions category="AnimationKeyframeCelActions">
+        <text>Animation Keyframe Cel Actions</text>
+
+        <Action name="animation_keyframe_cel_actions_duplicate_cel">
+            <icon></icon>
+            <text>Duplicate Cel</text>
+            <whatsThis>Copy the selected cel keyframe to the next frame, inserting a blank frame when the next frame has its own cel.</whatsThis>
+            <toolTip>Copy the selected cel to the next frame</toolTip>
+            <iconText>Duplicate Cel</iconText>
+            <activationFlags>1000</activationFlags>
+            <activationConditions>0</activationConditions>
+            <shortcut></shortcut>
+            <isCheckable>false</isCheckable>
+            <statusTip>Copy the selected cel to the next frame.</statusTip>
+        </Action>
+    </Actions>
+</ActionCollection>

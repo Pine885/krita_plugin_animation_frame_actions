@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=Krita/PythonPlugin
+X-KDE-Library=animation_keyframe_cel_actions
+X-Python-2-Compatible=false
+Name=Animation Keyframe Cel Actions
+Comment=Duplicate, clone, delete, or swap animation cels from the Tools > Scripts menu.
