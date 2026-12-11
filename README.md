@@ -1,35 +1,36 @@
 # Animation Keyframe Cel Actions
 
-Krita actions for duplicating, cloning, creating, deleting, and moving animation cels, plus a settings dialog for clip-end behavior. Compatible with Krita 5 and Krita 6.
+Krita actions for duplicating, cloning, creating, deleting, and moving animation cels, plus settings for clip-end behavior. Works with Krita 5 and Krita 6.
 
 ## Install
 
 1. Download `animation_keyframe_cel_actions.zip`.
-2. In Krita, open **Tools > Scripts > Import Python Plugin from File...** and select the zip.
-3. Restart Krita, then enable **Animation Keyframe Cel Actions** under **Settings > Configure Krita > Python Plugin Manager** if needed.
+2. In Krita, go to **Tools > Scripts > Import Python Plugin from File...** and pick the zip.
+3. Restart Krita, then enable **Animation Keyframe Cel Actions** in **Settings > Configure Krita > Python Plugin Manager** if needed.
 
-All seven actions appear under **Tools > Scripts** (with no default shortcuts). To bind keys, open **Settings > Configure Krita > Keyboard Shortcuts** and search for the action name.
+Find all actions under **Tools > Scripts** (no default shortcuts). Assign shortcuts in **Settings > Configure Krita > Keyboard Shortcuts**.
 
 ## Actions
 
-The plugin drives Krita's built-in timeline actions, so it works even when the **Animation Timeline** docker is closed (as long as Krita's animation docker plugin is enabled). Place the playhead on the target frame before running an action.
+Move the playhead to the frame you want to edit before running an action.
 
-- **Duplicate Cel**: Copies the selected cel, steps one frame forward, and pastes it. If the next frame already has a cel, a blank frame is inserted first and later frames shift right. On a held frame, it splits the hold on the current frame instead of advancing.
-- **Duplicate Linked Cel**: Same as **Duplicate Cel**, but pastes a linked clone sharing the source drawing (on a held frame, it clones the held drawing onto the current frame).
-- **New Cel**: On a cel, inserts a hold frame and moves forward (or extends the clip by one frame and steps forward on the clip's last frame). On a held frame, creates a blank frame on the current frame.
-- **Delete Cel**: Removes the selected cel so the previous cel holds through it (or pulls later frames left if it is on the clip's first frame). On a held frame, removes that frame and pulls later frames left—or shortens the clip by one frame on the clip's last frame. Does nothing on blank frames before the first cel.
-- **Move Cel Forward / Move Cel Backward**: Moves the cel one frame in that direction, swapping if the destination already has a cel, and leaves the moved cel selected. Requires a keyframe on the current frame and stays within the clip bounds without wrapping.
-- **Cel Action Settings**: Opens the options dialog below.
+- **Duplicate Cel**: Places a copy on the next frame and moves the playhead there (shifting later cels right if the next frame is occupied). On a held frame, turns the held frame into its own cel without moving the playhead.
+- **Duplicate Linked Cel**: Same as **Duplicate Cel**, but the copy stays linked to the source drawing.
+- **New Cel**: On a cel, holds the current drawing and moves the playhead to the next frame (extending the clip at the end). On a held frame, creates a blank cel there.
+- **Delete Cel**: Removes the cel so the earlier cel holds through it (or pulls later cels left at the start of the clip). On a held frame, removes that frame and pulls later cels left—or shortens the clip by one frame on the last frame. Does nothing before the first cel.
+- **Move Cel Forward / Move Cel Backward**: Moves the cel one frame in that direction (swapping if another cel is there) and keeps the moved cel active. Stops at clip edges and requires a keyframe on the current frame.
+- **Cel Action Settings**: Opens the settings dialog.
 
 ## Settings
 
-Accessible via **Tools > Scripts > Cel Action Settings** and stored per user in `<AppDataLocation>/animation_keyframe_cel_actions/config.json` (reloaded on every action run):
+Found under **Tools > Scripts > Cel Action Settings** (saved to `<AppDataLocation>/animation_keyframe_cel_actions/config.json`):
 
-- **Clip End: -1** (`shrink_clip`, default **on**): Shortens the clip by one frame when **Delete Cel** removes a hold on the last frame, or when **Move Cel Backward** leaves the last frame empty. Turning it off leaves the clip end untouched (deleting a hold on the last frame then does nothing).
-- **Loop to start at copy/duplicate** (`loop_duplicate`, default **off**): When **Duplicate Cel** runs on the clip's last frame, extends the clip by one frame by default. When enabled, wraps to the clip's first frame and replaces the cel there instead.
+- **Clip End: -1** (on by default): Shortens the clip by one frame when **Delete Cel** removes a hold on the last frame, or when **Move Cel Backward** leaves the last frame empty. When off, the clip length stays unchanged (deleting a hold on the last frame does nothing).
+- **Loop to start at copy/duplicate** (off by default): Lets **Duplicate Cel** on the last frame wrap to the clip's first frame and overwrite what is there instead of extending the clip.
 
-## Good to Know
+## Notes
 
-- **Layer & selection scope**: Only paint-layer raster cels are supported. Move actions stop if more than one layer is selected; duplicate, new-cel, and delete work best with a single selected cel on one layer.
-- **Clipboard & linked clones**: **Duplicate Cel** and **Duplicate Linked Cel** place a Krita frame payload on the system clipboard, replacing other clipboard contents. Because Krita's Python API does not expose keyframe link state, **Delete Cel** cannot detect or unlink clones—deleting one removes only that frame while shared frames keep their content.
-- **Undo steps**: Moves run as a single **Mirror Frames** undo step (plus **Update Animation Settings** if the clip shortens). Pasting is one undo step (two when a frame is inserted first), and clip-range changes record as **Update Animation Settings** without moving the playhead or waiting on image jobs.
+- Works on paint layers; select a single cel on one layer for predictable results, and avoid selecting multiple layers when moving cels.
+- Duplicating or cloning replaces whatever is currently on your system clipboard.
+- Deleting a linked clone removes only that frame; other linked frames keep their drawing.
+- Edits support `Ctrl+Z` undo, including clip-length changes when shortening or extending the clip.
