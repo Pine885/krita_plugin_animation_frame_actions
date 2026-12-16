@@ -1,5 +1,3 @@
-(ﾉ´ з `)ノ
-
 # Animation Frame Actions
 
 Krita actions for animation keyframes: duplicate or clone a keyframe, create a blank or hold frame, remove frames, mirror keyframes, and convert a static paint layer into an animated one. Includes settings for clip-end behavior.
