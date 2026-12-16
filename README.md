@@ -13,39 +13,8 @@ Krita actions for editing animation frames without leaving the canvas.
 Assign shortcuts in **Settings > Configure Krita > Keyboard Shortcuts**.
 
 ## Actions
-
-```mermaid
-flowchart LR
-  F0["0"] --- F1["1"] --- F2["2"] --- F3["3"] --- F4["4"] --- F5["5"]
-  F5 --- F6["6"] --- F7["7"] --- F8["8"] --- F9["9"]
-  F9 --- F10["10"] --- F11["11"] --- F12["12"] --- F13["13"]
-
-  classDef dark fill:#252a2e,stroke:#15181b,color:#9aa0a6
-  classDef slate fill:#6f93b8,stroke:#5b7c9c,color:#111
-  classDef sky fill:#64b9e8,stroke:#4b9ac4,color:#111
-  classDef green fill:#92d050,stroke:#73a83e,color:#111
-  classDef yellow fill:#f2e64d,stroke:#c8bd36,color:#111
-  classDef orange fill:#f5a623,stroke:#c98618,color:#111
-  classDef brown fill:#c67c3c,stroke:#9f612d,color:#111
-  classDef red fill:#e62b2b,stroke:#b81f1f,color:#fff
-  classDef purple fill:#c07be0,stroke:#9b5bb8,color:#111
-  classDef tan fill:#c99a5b,stroke:#a87c43,color:#111
-
-  class F0,F10,F11,F12,F13 dark
-  class F1 slate
-  class F2 sky
-  class F3 green
-  class F4 yellow
-  class F5 orange
-  class F6 brown
-  class F7 red
-  class F8 purple
-  class F9 tan
-
-  style F9 stroke:#f5a623,stroke-width:3px
-```
-
 Place the playhead on the frame you want to change before running an action.
+
 * **Create Duplicate Frame:** Copies the current frame to the next frame and moves the playhead there.
   * **On a keyframe with an empty or held next frame:** **Copy Keyframes**, step forward, **Paste Keyframes**.
   * **On a keyframe with a keyframe next:** **Insert Hold Frame**, step forward, **Create Duplicate Frame**.
