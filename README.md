@@ -17,10 +17,10 @@ All actions appear under **Tools > Scripts** with no default shortcuts. Assign s
 Place the playhead on the frame you want to change before running an action.
 
 * **Create Duplicate Frame:** Copies the current frame to the next frame and moves the playhead there. Later keyframes shift right if needed. On a hold frame, turns it into its own keyframe.
-* **Create Linked Duplicate Frame:** Same as **Create Duplicate Frame**, but the new frame stays linked to the original drawing.
+* **Create Linked Duplicate Frame:** Same as **Create Duplicate Frame**, but the new frame stays linked to the original frame.
 * **Create Blank Frame:** Adds a blank frame after the current keyframe (or at the current hold frame) and moves the playhead there. At the clip end, extends the clip by one frame.
 * **Insert Hold Frame:** Adds a hold frame after the current frame and moves the playhead onto it. At the clip end, extends the clip by one frame.
-* **Remove Frame:** Removes the current frame. On a keyframe, the previous drawing holds through it. On a hold, later keyframes pull left. On a linked clone, the first press makes it independent, the next removes it, and another press pulls the remaining hold.
+* **Remove Frame:** Removes the current frame in stages: a linked clone first becomes an independent keyframe; pressing again removes the keyframe so the previous drawing holds through it; pressing again pulls the hold and later keyframes left. A regular keyframe skips the first step, and a hold skips the first two.
 * **Move Frame Forward / Move Frame Backward:** Moves the current keyframe one frame in that direction. If the destination has a keyframe, the two swap; otherwise the source becomes a hold of the moved drawing.
 * **Frame Action Settings:** Opens the settings dialog.
 
