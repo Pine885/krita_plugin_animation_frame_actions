@@ -15,27 +15,31 @@ Assign shortcuts in **Settings > Configure Krita > Keyboard Shortcuts**.
 ## Actions
 
 Place the playhead on the frame you want to change before running an action.
-
 * **Create Duplicate Frame:** Copies the current frame to the next frame and moves the playhead there.
   * **On a keyframe with an empty or held next frame:** **Copy Keyframes**, step forward, **Paste Keyframes**.
   * **On a keyframe with a keyframe next:** **Insert Hold Frame**, step forward, **Create Duplicate Frame**.
   * **On a hold:** **Create Duplicate Frame**.
   * **On the last frame:** Extends the clip by one frame and pastes there. With **Loop to start at copy/duplicate** enabled, pastes onto the first frame instead.
+    
 * **Create Linked Duplicate Frame:** Same as **Create Duplicate Frame**, but the new frame is clone.
   * **On a keyframe with a keyframe next:** **Insert Hold Frame**, **Clone Keyframes**, step forward, **Paste Keyframes**.
+    
 * **Create Blank Frame:** Adds a blank frame and moves the playhead there.
   * **On a keyframe:** **Insert Keyframe Right** adds a blank after it and step forward.
   * **On a hold:** **Create Blank Frame** puts a blank at the current frame.
   * **At the clip end:** Extends the clip by one frame and step forward.
+    
 * **Insert Hold Frame:** Adds a hold frame after the current frame and moves the playhead onto it.
   * **Inside the clip:** **Insert Hold Frame** and step forward,
   * **At the clip end:** Extends the clip by one frame and step forward.
+    
 * **Remove Frame:** Removes the current frame.
   * **On a linked clone:** **Make Unique**.
   * **On a keyframe:** **Remove Keyframe** turning the keyframe into a hold frame.
   * **On a hold:** **Remove Frame and Pull**. With **Clip End: -1** enabled, also shortens the clip by one frame.
   * **On a hold at the clip end:** With **Clip End: -1** enabled, **Set End Time** shortens the clip by one frame.
   * **On the first keyframe:** **Remove Keyframe** leaves a blank first frame. Pressing again on that blank uses **Remove Frame and Pull**.
+    
 * **Move Frame Forward / Move Frame Backward:** Moves the current keyframe one frame in that direction with **Mirror Frames**, keeping the moved keyframe as playhead.
   * **Destination has a keyframe:** The two keyframes swap.
   * **Destination is empty:** The keyframe moves there.
