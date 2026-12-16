@@ -14,6 +14,14 @@ Assign shortcuts in **Settings > Configure Krita > Keyboard Shortcuts**.
 
 ## Actions
 
+```mermaid
+flowchart LR
+    A[Start] --> B{Valid?}
+    B -->|Yes| C[Run]
+    B -->|No| D[Fix]
+```
+
+
 Place the playhead on the frame you want to change before running an action.
 * **Create Duplicate Frame:** Copies the current frame to the next frame and moves the playhead there.
   * **On a keyframe with an empty or held next frame:** **Copy Keyframes**, step forward, **Paste Keyframes**.
