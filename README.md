@@ -19,24 +19,24 @@ Place the playhead on the target keyframe, hold frame, or blank frame before run
 * **Create Duplicate Frame:** Copies the current keyframe to the next frame and moves the playhead there. If the next frame already has a keyframe, later keyframes shift right. On a hold frame, converts the hold into a real keyframe without moving the playhead.
 * **Create Linked Duplicate Frame:** Works like **Create Duplicate Frame**, but creates a cloned keyframe linked to the source drawing.
 * **Create Blank Frame:**
-* **On a keyframe:** Inserts a blank keyframe after it and moves the playhead onto the new frame.
-* **On a hold frame:** Creates a blank keyframe at the current frame.
-* **Clip end:** Extends the clip range by one frame at the clip end.
+  * **On a keyframe:** Inserts a blank keyframe after it and moves the playhead onto the new frame.
+  * **On a hold frame:** Creates a blank keyframe at the current frame.
+  * **Clip end:** Extends the clip range by one frame at the clip end.
 
 
 * **Insert Hold Frame:** Inserts a hold frame after the current keyframe, moves the playhead onto it, and extends the clip range by one frame at the clip end.
 * **Remove Frame:**
-* **On a keyframe:** Removes the keyframe so the previous keyframe holds through it.
-* **On a hold frame:** Removes that frame and pulls later keyframes left. If **Clip End: -1** is enabled, the document clip range also shortens by one frame.
-* **On the first keyframe of the clip:** First press removes the keyframe and leaves a blank first frame. A second press on that blank frame pulls later keyframes left and, with **Clip End: -1** enabled, shortens the clip range by one frame.
-* **On the last frame:** Shortens the clip range by one frame when **Clip End: -1** is enabled. Does nothing before the first frame when no later keyframe exists.
-* **On a cloned keyframe:** First press makes the clone unique; press again to remove the now-unique keyframe, and press once more to pull the resulting hold.
+  * **On a keyframe:** Removes the keyframe so the previous keyframe holds through it.
+  * **On a hold frame:** Removes that frame and pulls later keyframes left. If **Clip End: -1** is enabled, the document clip range also shortens by one frame.
+  * **On the first keyframe of the clip:** First press removes the keyframe and leaves a blank first frame. A second press on that blank frame pulls later keyframes left and, with **Clip End: -1** enabled, shortens the clip range by one frame.
+  * **On the last frame:** Shortens the clip range by one frame when **Clip End: -1** is enabled. Does nothing before the first frame when no later keyframe exists.
+  * **On a cloned keyframe:** First press makes the clone unique; press again to remove the now-unique keyframe, and press once more to pull the resulting hold.
 
 
 * **Move Frame Forward / Move Frame Backward:** Mirrors the current keyframe one frame in that direction and keeps the moved keyframe active. Requires a keyframe on the current frame, except that a hold frame on the last frame can move forward across the clip end when **Loop move at clip ends** is enabled.
-* **Destination has a keyframe:** The two keyframes swap.
-* **Destination is a hold frame or blank frame:** The keyframe moves there and the source frame shows the moved drawing as a hold. Before the first keyframe of the layer, the source is left blank.
-* **Clip edges:** With **Loop move at clip ends** enabled, **Move Frame Forward** on the last frame wraps to the first frame, and **Move Frame Backward** on the first frame wraps to the last frame. With it disabled, moves stop at the clip edges. A wrap involving a hold frame on the other edge turns that hold into a real keyframe first, so both edge frames end up with real keyframes: the first shows the old last drawing and the last shows the moved keyframe.
+  * **Destination has a keyframe:** The two keyframes swap.
+  * **Destination is a hold frame or blank frame:** The keyframe moves there and the source frame shows the moved drawing as a hold. Before the first keyframe of the layer, the source is left blank.
+  * **Clip edges:** With **Loop move at clip ends** enabled, **Move Frame Forward** on the last frame wraps to the first frame, and **Move Frame Backward** on the first frame wraps to the last frame. With it disabled, moves stop at the clip edges. A wrap involving a hold frame on the other edge turns that hold into a real keyframe first, so both edge frames end up with real keyframes: the first shows the old last drawing and the last shows the moved keyframe.
 
 
 * **Frame Action Settings:** Opens the settings dialog.
