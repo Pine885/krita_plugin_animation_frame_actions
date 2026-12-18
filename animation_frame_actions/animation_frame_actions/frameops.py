@@ -71,15 +71,41 @@ def duplicate_frame(linked, lookup, frame_state=None, settle=None,
 
     occupied = not at_clip_end and next_state is True
 
+    if occupied:
+        insert_action = lookup(INSERT_HOLD_FRAME)
+        if not _usable(insert_action) or seek is None:
+            return False
+        if linked:
+            copy_action = lookup(COPY_FRAMES_AS_CLONES)
+            paste_action = lookup(PASTE_FRAMES)
+            if not _usable(copy_action) or not _usable(paste_action):
+                return False
+            insert_action.trigger()
+            _settle(settle)
+            copy_action.trigger()
+            _settle(settle)
+            if not _reach(1, seek, settle):
+                return False
+            paste_action.trigger()
+            _settle(settle)
+            return True
+        duplicate_action = lookup(ADD_DUPLICATE_FRAME)
+        if not _usable(duplicate_action):
+            return False
+        insert_action.trigger()
+        _settle(settle)
+        if not _reach(1, seek, settle):
+            return False
+        duplicate_action.trigger()
+        _settle(settle)
+        return True
+
     copy_action = lookup(copy_action_id(linked))
     paste_action = lookup(PASTE_FRAMES)
-    insert_action = lookup(INSERT_KEYFRAME_RIGHT)
 
     if not _usable(copy_action) or not _usable(paste_action):
         return False
-    if occupied and not _usable(insert_action):
-        return False
-    if not occupied and not extending and not looping and seek is None:
+    if not extending and not looping and seek is None:
         return False
 
     copy_action.trigger()
@@ -88,9 +114,6 @@ def duplicate_frame(linked, lookup, frame_state=None, settle=None,
         grow()
         if not _reach(1, seek, settle):
             return False
-    elif occupied:
-        insert_action.trigger()
-        _settle(settle)
     elif looping:
         wrap()
         _settle(settle)
@@ -185,10 +208,10 @@ def insert_hold_frame(lookup, frame_kind, settle=None, seek=None,
 
 
 def remove_frame(lookup, frame_kind, settle=None, shrink=True, reduce_clip=None,
-               seek=None):
+               seek=None, gate=None):
     kind = frame_kind()
     if kind == "hold_end":
-        if not shrink or seek is None:
+        if not shrink or seek is None or (gate is not None and not gate()):
             return False
         end_action = lookup(SET_END_TIME)
         if not _usable(end_action):
@@ -205,7 +228,8 @@ def remove_frame(lookup, frame_kind, settle=None, shrink=True, reduce_clip=None,
         return _trigger(lookup, REMOVE_FRAMES, settle)
     if kind in ("hold", "blank_start"):
         pulled = _trigger(lookup, REMOVE_FRAMES_AND_PULL, settle)
-        if pulled and shrink and reduce_clip is not None:
+        if (pulled and shrink and reduce_clip is not None
+                and (gate is None or gate())):
             reduce_clip()
         return pulled
     return False

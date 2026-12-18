@@ -2,9 +2,9 @@ import json
 import os
 
 DEFAULTS = {
-    "shrink_clip": False,
     "loop_duplicate": False,
     "loop_move": True,
+    "timeline_guard": False,
 }
 
 

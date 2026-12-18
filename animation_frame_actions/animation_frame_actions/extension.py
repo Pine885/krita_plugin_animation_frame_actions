@@ -11,6 +11,7 @@ ACTIVE_LAYER_ROLE = 368
 ACTIVE_FRAME_ROLE = 357
 SCRUB_TO_ROLE = 358
 CLONE_COUNT_ROLE = 360
+FRAME_HAS_CONTENT_ROLE = 366
 SCRUB_SEEK_FLAGS = 3
 
 
@@ -42,6 +43,23 @@ def _frame_state(offset):
         return None
 
 
+def _frame_has_content(time):
+    try:
+        found = _timeline()
+        if found is None:
+            return None
+        view, model, row = found
+        index = model.index(row, time)
+        if not index.isValid():
+            return None
+        value = index.data(FRAME_HAS_CONTENT_ROLE)
+        if value is None:
+            return None
+        return bool(value)
+    except Exception:
+        return None
+
+
 def _frame_kind():
     try:
         target = _target()
@@ -54,6 +72,11 @@ def _frame_kind():
         if time < start or time > end:
             return None
         if node.hasKeyframeAtTime(time):
+            if time == start and _frame_has_content(time) is False:
+                for later in range(time + 1, end + 1):
+                    if node.hasKeyframeAtTime(later):
+                        return "blank_start"
+                return "blank"
             return "frame_start" if time == start else "frame"
         for earlier in range(time - 1, start - 1, -1):
             if node.hasKeyframeAtTime(earlier):
@@ -75,6 +98,32 @@ def _hold_owner(node, time, start):
     except Exception:
         pass
     return None
+
+
+def _last_real_frame():
+    try:
+        document = krita.Krita.instance().activeDocument()
+        if document is None:
+            return None
+        start = document.fullClipRangeStartTime()
+        end = document.fullClipRangeEndTime()
+        found = None
+
+        def visit(node):
+            nonlocal found
+            if node.animated():
+                for time in range(end, start - 1, -1):
+                    if node.hasKeyframeAtTime(time):
+                        found = time if found is None else max(found, time)
+                        break
+            for child in node.childNodes():
+                visit(child)
+
+        for node in document.topLevelNodes():
+            visit(node)
+        return found
+    except Exception:
+        return None
 
 
 def _clip_end():
@@ -289,8 +338,12 @@ def _mirror_move(direction, loop=False):
                 _settle_jobs()
         selection.select(
             QItemSelection(source_index, source_index), CLEAR_AND_SELECT)
-        selection.select(
-            QItemSelection(target_index, target_index), SELECT)
+        blocked = selection.blockSignals(True)
+        try:
+            selection.select(
+                QItemSelection(target_index, target_index), SELECT)
+        finally:
+            selection.blockSignals(blocked)
         QMetaObject.invokeMethod(view, "slotUpdateFrameActions")
         if not action.isEnabled():
             selection.setCurrentIndex(source_index, CLEAR_AND_SELECT)
@@ -357,4 +410,16 @@ class AnimationFrameActionsExtension(krita.Extension):
             _settle_jobs, _seek, _mirror_move, _clip_end,
             _clip_to, _now, _goto, _clip_start,
             make_unique=_make_unique, guard=_multi_frame_selection,
-            select=_select_current, first_frame=_first_frame)
+            select=_select_current, first_frame=_first_frame,
+            adaptive=_adaptive_playback_range, last_frame=_last_real_frame)
+
+
+def _adaptive_playback_range():
+    try:
+        value = krita.Krita.instance().readSetting(
+            "", "adaptivePlaybackRange", "true")
+        if isinstance(value, bool):
+            return value
+        return str(value).strip().lower() not in ("false", "0", "no", "off")
+    except Exception:
+        return True

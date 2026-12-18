@@ -35,7 +35,7 @@ ACTION_SPECS = (
     (MOVE_FRAME_BACKWARD_ID, "Move Frame Backward",
      "Swap the selected frame with the previous frame"),
     (SETTINGS_ID, "Frame Action Settings",
-     "Choose how the frame actions treat the clip end"),
+     "Choose how the frame actions behave"),
 )
 
 ACTION_FILES = tuple(
@@ -63,7 +63,8 @@ def install_action_files(plugin_dir=None):
 def create_actions(window, lookup, frame_state, frame_kind, settle, seek=None,
                    mirror=None, clip_end=None, clip_to=None,
                    now=None, goto=None, clip_start=None, make_unique=None,
-                   guard=None, select=None, first_frame=None):
+                   guard=None, select=None, first_frame=None, adaptive=None,
+                   last_frame=None):
     handlers = {
         DUPLICATE_FRAME_ID: lambda: run_duplicate(
             False, lookup, frame_state, settle, clip_end, clip_to, seek,
@@ -78,7 +79,7 @@ def create_actions(window, lookup, frame_state, frame_kind, settle, seek=None,
             now, goto, first_frame),
         REMOVE_FRAME_ID: lambda: run_remove_frame(
             lookup, frame_kind, settle, clip_end, clip_to, seek, make_unique,
-            select),
+            select, adaptive, last_frame),
         MOVE_FRAME_FORWARD_ID: lambda: run_move_frame(
             1, mirror, frame_state, settle, frame_kind),
         MOVE_FRAME_BACKWARD_ID: lambda: run_move_frame(
@@ -97,8 +98,12 @@ def create_actions(window, lookup, frame_state, frame_kind, settle, seek=None,
 def invoke(handler, guard=None):
     if guard is not None and guard():
         return
-    with suspend_timeline_signals():
-        handler()
+    options = frameconfig.load()
+    if options.get("timeline_guard", False):
+        with suspend_timeline_signals():
+            handler()
+        return
+    handler()
 
 
 def open_settings():
@@ -175,7 +180,8 @@ def run_move_frame(direction, mirror, frame_state, settle, frame_kind=None):
 
 
 def run_remove_frame(lookup, frame_kind, settle, clip_end=None, clip_to=None,
-                     seek=None, make_unique=None, select=None):
+                     seek=None, make_unique=None, select=None, adaptive=None,
+                     last_frame=None):
     if settle is not None:
         settle()
     if make_unique is not None:
@@ -186,11 +192,22 @@ def run_remove_frame(lookup, frame_kind, settle, clip_end=None, clip_to=None,
             return True
     if select is not None and select() is False:
         return False
-    options = frameconfig.load()
+    shrink = True if adaptive is None else bool(adaptive())
     reduce_clip = None
-    if options["shrink_clip"] and clip_end is not None and clip_to is not None:
+    gate = None
+    if shrink and clip_end is not None and clip_to is not None:
         end_before = clip_end()
         if end_before is not None:
             reduce_clip = lambda: clip_to(end_before - 1)
+            if last_frame is not None:
+                gate = lambda: _clip_end_is_clear(last_frame, end_before)
     return remove_frame(
-        lookup, frame_kind, settle, options["shrink_clip"], reduce_clip, seek)
+        lookup, frame_kind, settle, shrink, reduce_clip, seek, gate)
+
+
+def _clip_end_is_clear(last_frame, end_before):
+    try:
+        found = last_frame()
+    except Exception:
+        return False
+    return found is None or found < end_before
